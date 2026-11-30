@@ -13,13 +13,17 @@
 
 import math, random
 
-def partition(list, low, high):
-    # Choose the pivot halfway through the sublist
-    mid = low + math.floor((high - low) / 2)
-    pivot = list[mid]
+def partition(array, low, high):
+    assert isinstance(array, list)
+    assert 0 <= low < high, f"Error: low bound is invalid | 0 <= {low} < {high}"
+    assert low < high < len(array), f"Error: high bound is invalid | {low} < {high} < {len(array)}"
 
-    # Move the pivot out of the way, to the front of the sublist
-    list[low], list[mid] = list[mid], list[low]
+    # Choose the pivot halfway through the subarray
+    mid = low + math.floor((high - low) / 2)
+    pivot = array[mid]
+
+    # Move the pivot out of the way, to the front of the subarray
+    array[low], array[mid] = array[mid], array[low]
 
     # Pointers start at the ends of the remaining elements
     left = low + 1
@@ -27,52 +31,60 @@ def partition(list, low, high):
 
     while True:
         # Start left search: look for an element greater than the pivot
-        while left <= right and list[left] <= pivot:
+        while left <= right and array[left] <= pivot:
             left = left + 1
 
         # Start right search: look for an element less than the pivot
-        while left <= right and list[right] >= pivot:
+        while left <= right and array[right] >= pivot:
             right = right - 1
 
         # Pointers stopped on two separate elements
         if left < right:
-            list[left], list[right] = list[right], list[left]
+            array[left], array[right] = array[right], array[left]
             left = left + 1
             right = right - 1
         # End condition --- pointers met or crossed
         else:
             break
 
-    # list[right] is now the last element belonging on the pivot's left side
+    # array[right] is now the last element belonging on the pivot's left side
     # Pivot is compared to that element; if out of sorted order, swap them
     if right > low:
-        list[low], list[right] = list[right], list[low]
+        array[low], array[right] = array[right], array[low]
 
     # Pivot is now in its known position
     return right
 
-def quick_sort(list, low, high):
-    # A one-element sublist is made into a known position
+def quick_sort(array, low, high):
+    # A one-element subarray is made into a known position
     if low >= high:
         return
 
-    pivot_idx = partition(list, low, high)
+    assert isinstance(array, list)
+    assert 0 <= low < high, f"Error: low bound is invalid | 0 <= {low} < {high}"
+    assert low < high < len(array), f"Error: high bound is invalid | {low} < {high} < {len(array)}"
 
-    # Sublists form on either side of the known pivot position
-    quick_sort(list, low, pivot_idx - 1)
-    quick_sort(list, pivot_idx + 1, high)
+    pivot_idx = partition(array, low, high)
 
-def sort(list):
+    # Subarrays form on either side of the known pivot position
+    quick_sort(array, low, pivot_idx - 1)
+    quick_sort(array, pivot_idx + 1, high)
+
+def sort(array):
+    assert isinstance(array, list)
+
     # Only the one array is used: never copied, never resized
-    if len(list) > 1:
-        quick_sort(list, 0, len(list) - 1)
+    if len(array) > 1:
+        quick_sort(array, 0, len(array) - 1)
 
-def main(list = None):
-    if list is None:
-        list = [random.randint(0, 99) for _ in range(20)]
-    print(f"unsorted: {list}")
-    sort(list)
-    print(f"  sorted: {list}")
-    return list
+def main(array = None):
+    assert isinstance(array, list | None)
+
+    if array is None:
+        array = [random.randint(0, 99) for _ in range(20)]
+    print(f"unsorted: {array}")
+    sort(array)
+    print(f"  sorted: {array}")
+    return array
 
 main()
